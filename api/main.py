@@ -25,7 +25,9 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from brotli_asgi import BrotliMiddleware
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
+from api import pilot
 from api.routes.cells import router as cells_router
 from api.routes.geocode import router as geocode_router
 from api.routes.grid import get_cached_snapshot, refresh_snapshot, router as grid_router
@@ -195,6 +197,10 @@ app.include_router(cells_router, prefix="/api")
 app.include_router(health_router, prefix="/api")
 app.include_router(route_router, prefix="/api")
 app.include_router(geocode_router, prefix="/api")
+
+# Let the lightweight map work independently of WebGL and grid warm-up.
+app.add_api_route("/map", pilot.index, response_class=HTMLResponse, include_in_schema=False)
+app.add_api_route("/api/pilot", pilot.snapshot, include_in_schema=False)
 
 
 @app.get("/", tags=["meta"])

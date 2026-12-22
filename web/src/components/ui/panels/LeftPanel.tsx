@@ -1,5 +1,6 @@
 import { Fragment, memo, useState } from 'react';
 import { useGrid, useSelectedCell, useSelectedCellMeta, useMetroAggregates } from '../../../state/grid';
+import { sensorMapUrl } from '../../../api/client';
 import { useSensorsStore } from '../../../state/sensors';
 import { useViewStore } from '../../../state/view';
 import {
@@ -10,7 +11,6 @@ import {
   LOW_CONFIDENCE_THRESHOLD,
 } from '../../../world/aqi';
 import {
-  HEALTH_GUIDANCE,
   GUIDANCE_SOURCE_URL,
   GUIDANCE_SOURCE_LABEL,
 } from '../../../world/healthGuidance';
@@ -18,22 +18,6 @@ import {
 // Locked at 280px — ZipSearch left offset (left-[296px]) and any future top
 // chrome math depend on this. Update CONTRACT if changed.
 export const PANEL_WIDTH_PX = 280;
-
-function GuidanceList({ items }: { items: string[] }) {
-  return (
-    <ul className="flex flex-col gap-2">
-      {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2">
-          <span
-            aria-hidden="true"
-            className="mt-0.5 inline-block h-4 w-4 flex-shrink-0 rounded-sm border border-hairline"
-          />
-          <span className="font-sans text-[12px] leading-snug text-stone-300">{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function SectionHeader({ children }: { children: string }) {
   return (
@@ -101,9 +85,11 @@ export function LeftPanel() {
 
   const hasCell = cell !== null;
   const category = hasCell ? classifyPm25(cell.pm25Mean) : metro?.category ?? null;
-  const guidance = category ? HEALTH_GUIDANCE[category] : null;
 
   const resolvedZip = meta?.zip ?? null;
+  const sensorLink = hasCell && resolvedZip && /^\d{5}$/.test(resolvedZip)
+    ? sensorMapUrl + '#' + resolvedZip
+    : sensorMapUrl;
   const metaStatus = meta?.metaStatus;
 
   let zipLabel: string;
@@ -139,6 +125,12 @@ export function LeftPanel() {
         <div className="font-mono uppercase text-[10px] tracking-wider text-stone-500 mt-1">
           DFW · PM₂.₅ Atlas
         </div>
+        <a
+          className="mt-4 flex items-center justify-between rounded-sm border border-gold/50 px-3 py-2.5 text-[13px] font-medium text-gold hover:bg-gold/10 focus-visible:outline-gold"
+          href={sensorLink}
+        >
+          Open 2D sensor map <span aria-hidden="true">→</span>
+        </a>
       </div>
 
       {/* Section 2 — Status header */}
@@ -177,30 +169,28 @@ export function LeftPanel() {
 
         {!hasCell ? (
           <div className="mt-2 font-sans text-[11px] text-stone-500 leading-snug">
-            Click a cell or search a zip to see local readings
+            Click a cell or search a ZIP for a local estimate.
           </div>
         ) : (
           <div className="mt-2 font-mono text-[10px] uppercase tracking-wider text-stone-500">
-            EPA-corrected · IDW · {confidenceLabel(conf)} confidence
+            Modeled PM₂.₅ · {confidenceLabel(conf)} confidence
           </div>
         )}
       </div>
 
-      {/* Section 3 — Who should take care */}
-      {guidance && (
-        <div className="mb-4">
-          <SectionHeader>Who should take care</SectionHeader>
-          <GuidanceList items={guidance.whoTakeCare} />
-        </div>
-      )}
-
-      {/* Section 4 — Activity guidance */}
-      {guidance && (
-        <div className="mb-4">
-          <SectionHeader>Activity guidance</SectionHeader>
-          <GuidanceList items={guidance.activity} />
-        </div>
-      )}
+      <div className="mb-5 text-[13px] leading-relaxed text-stone-300">
+        <SectionHeader>About this estimate</SectionHeader>
+        The 3D view models fine particles only. It excludes ozone and may miss
+        local spikes. The 2D map shows individual readings and coverage.
+        <a
+          href="https://www.airnow.gov/?city=Dallas&state=TX&country=USA"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 block text-gold underline underline-offset-4"
+        >
+          Official AQI and alerts on AirNow ↗
+        </a>
+      </div>
 
       {/* Section 5 — Cell breakdown (cell-selected state only) */}
       {hasCell && (

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AERIA · Dallas particle map</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#102e37;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select{color:inherit;font:inherit}button,a{cursor:pointer}button{background:none;border:0}a{color:#0e625d;text-underline-offset:3px}button:hover{background:#e9f1ee}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #118670;outline-offset:2px}[hidden]{display:none!important}
+header,footer,.bar,.legend,.row,.actions,.controls,.brand,.scrub{display:flex;align-items:center;gap:14px}header,footer,.bar,.row{justify-content:space-between}header{height:76px;border-bottom:1px solid #d5ded8}header,main,footer{max-width:1580px;margin:auto;padding-inline:clamp(16px,3.3vw,52px)}.brand{font-size:22px;letter-spacing:.17em;font-weight:800;gap:10px}.brand span{letter-spacing:0;font-weight:500;color:#52696e;font-size:14px;border-left:1px solid #c9d2cf;padding-left:19px;margin-left:8px}.actions{font-size:14px;font-weight:600}.actions a,.button{background:#123c42;border-radius:8px;color:white;text-decoration:none;padding:11px 16px;font-size:14px;font-weight:600;white-space:nowrap}.actions a:hover,.button:hover{background:#195756}
+main{padding-block:24px 14px}.bar{padding:0 0 19px;flex-wrap:wrap}.status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:#526369;font-size:14px}#mode{display:inline-flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.095em;font-weight:750;font-size:11px;padding:6px 10px;color:#73451c;background:#fae6bd;border-radius:5px}#mode:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor}#mode.fresh{background:#d6eee4;color:#11695d}#date{font-weight:650;color:#163b42}.scrub{gap:10px}input[type=range]{width:clamp(120px,15vw,245px);accent-color:#17534f;cursor:pointer}.scrub button,.tools button{width:34px;height:34px;line-height:1;background:#fff;border:1px solid #cbd4ce;border-radius:7px;font-size:22px}.scrub button:hover,.tools button:hover{background:#e7f0ec}.scrub button:disabled{color:#9dadaa;cursor:default}
+.layout{display:grid;grid-template-columns:clamp(340px,31vw,440px) 1fr;gap:18px}.panel,.map{background:#fff;border:1px solid #d6dfd9;border-radius:16px;overflow:hidden}aside{padding:clamp(19px,2vw,32px)}form{display:flex;gap:8px}form input{width:100%;min-width:0;border:1px solid #bdcec9;border-radius:8px;padding:11px 13px;font-size:16px}#notice{margin:10px 0;color:#994c1b}.eyebrow{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#52686e}h1{margin:22px 0 4px;font-size:clamp(24px,2vw,33px);line-height:1.2;letter-spacing:-.04em}#local{margin:24px 0 0}.number{display:flex;align-items:baseline;gap:12px}.number strong{font-size:clamp(60px,5.7vw,83px);letter-spacing:-.07em;line-height:1.18;font-weight:600}.number span{font-size:18px;color:#52696e}#coverage{background:#edf3f0;color:#214d4b;padding:12px 14px;border-radius:9px;font-size:14px;line-height:1.45;margin:11px 0 18px}#coverage.thin{background:#faf1de;color:#724d20}#compare{font-size:13px;color:#435b60}.near{border-top:1px solid #dce4e0;margin-top:18px;padding-top:17px}.near h2{font-size:16px;margin:0}.muted,small{color:#54696e;font-size:13px}.sensor{display:grid;grid-template-columns:1fr auto auto;align-items:center;text-align:left;gap:16px;width:100%;padding:10px 0;border-bottom:1px solid #e1e8e3;font-size:14px}.sensor b{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}.ref{border-top:1px solid #dce4e0!important;font-size:13px;color:#793e33}.ref span:before{content:"◆ ";color:#843e33}.sensor.active{background:#e5f3ee}.sensor em{font-style:normal;color:#587076;font-size:13px}.sensor:last-child{border-bottom:0}.tip{font-size:13px;color:#4b6269;margin:17px 0 0}
+.map{display:flex;flex-direction:column}.controls{padding:12px 16px;border-bottom:1px solid #dbe3df;justify-content:space-between;flex-wrap:wrap;gap:9px}.controls select{border:1px solid #b9cbc6;background:#fff;border-radius:6px;padding:8px 11px;font-size:14px;max-width:100%}.controls label{font-size:14px;display:flex;align-items:center;gap:6px}.controls input{width:17px;height:17px;accent-color:#164e51}.viewport{position:relative;min-height:475px;flex:1;background:#edf0e9;isolation:isolate;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}.tools{position:absolute;right:14px;top:14px;display:grid;gap:5px}.tools button{font-size:21px;box-shadow:0px 2px 4px #24444410}.tools button:last-child{font-size:16px}.attrib{position:absolute;right:0;bottom:0;font-size:10px;background:#fffe;padding:3px 6px}.attrib a{color:#345457}#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px;background:#fffffff7;border-radius:10px;width:min(340px,88%);text-align:center}.legend{padding:12px 16px;font-size:12px;gap:15px;justify-content:space-between;flex-wrap:wrap}.ramp{width:140px;max-width:32vw;height:8px;border-radius:20px;background:linear-gradient(90deg,#bbe4dd,#63c0bb,#6797c2,#695888,#743952)}.ticks{display:flex;justify-content:space-between;font-size:11px}.key{display:inline-flex;align-items:center;gap:6px}.hatched{display:inline-block;width:22px;height:15px;background:repeating-linear-gradient(-45deg,#e7ebe6,#e7ebe6 4px,#9daba6 5px,#9daba6 6px);border:1px solid #ced5d1}.circle{border:2px solid #fff;box-shadow:0 0 0 1px #183942;width:12px;height:12px;border-radius:50%;background:#163a48}.scale{font-weight:650}footer{gap:10px;font-size:12px;color:#4b6168;padding-top:3px;padding-bottom:22px;flex-wrap:wrap}dialog{border:1px solid #cad8d1;border-radius:16px;padding:26px;max-width:min(92vw,565px);max-height:85vh;color:inherit}dialog::backdrop{background:#001d2c66}dialog h2{font-size:24px;letter-spacing:-.04em;margin:0}dialog p{font-size:15px}dialog button{font-size:22px}#stations{margin-top:12px}#all{font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}#message{font-size:13px;margin-top:8px;color:#5e5140}
+@media(min-width:1450px){.viewport{min-height:640px}}
+@media(max-width:930px){.layout{grid-template-columns:320px 1fr}.brand span{display:none}.legend{gap:8px}.map .viewport{min-height:445px}.actions{gap:4px}}
+@media(max-width:760px){header{height:60px}.brand{font-size:18px;gap:6px}.brand svg{width:27px}.actions a{padding:8px 10px}.actions,.actions a{font-size:12px}main{padding-block:13px}.layout{display:flex;flex-direction:column;gap:12px}aside.panel{display:contents}.bar{gap:8px;padding-bottom:13px}.status{gap:8px;font-size:12px}.scrub{width:100%;justify-content:space-between}.scrub input{flex:1}.scrub button{width:31px;height:31px}#mode{padding:5px 7px;font-size:10px}#count{font-size:12px}.map{order:2}.near{order:3;border:0;margin-top:0;padding:6px}.focus{order:1}h1{font-size:22px;margin-top:14px}#local{margin:10px 0 2px}.number{gap:10px}.number strong{font-size:48px}.number span{font-size:15px}#coverage{margin:4px 0 6px;padding:8px 12px;font-size:13px}.viewport{min-height:0!important;height:clamp(350px,95vw,490px);flex:auto}.legend{padding:9px 10px;font-size:11px;gap:6px}.controls{padding:9px 10px}.controls label,.controls select{font-size:12px}.controls select{padding:7px}.tools{right:7px;top:7px}.ramp{width:100px}.controls label{gap:2px}.sensor{padding:12px 0}.tip{margin-top:12px}footer{padding-top:10px;border-top:1px solid #dce4e0}}
+#nearby{padding:10px 12px;border:1px solid #b7d1c9;border-radius:8px;color:#125951;text-align:left;font-size:14px;line-height:1.55;width:100%}
+#nearby:hover{background:#eef6f3}
+#nearby strong{display:block}
+#nearby span{display:block;color:#435b60;font-size:13px}
+#mapTitle{font-weight:650;font-size:14px}
+</style></head>
+<body>
+<header>
+ <div class="brand"><svg width="36" height="33" viewBox="0 0 36 33" fill="none" aria-hidden="true"><path d="M3 29L17 4Q18 2 19 4L33 29M9 20Q14 16 20 20T32 20M5 26Q11 22 17 26T29 26" stroke="#147d76" stroke-width="3.1" stroke-linecap="round"/></svg>AERIA<span>Dallas area particle map</span></div>
+ <div class="actions"><button id="about">How it works</button><a href="https://www.airnow.gov/?city=Dallas&state=TX&country=USA" target="_blank" rel="noopener">AirNow ↗</a></div>
+</header>
+<main>
+ <div class="bar">
+  <div class="status"><span id="mode">Loading</span><span id="date"></span><span id="count"></span></div>
+  <div class="scrub" hidden><button id="prev" aria-label="Previous hour">‹</button><input type="range" min="0" max="18" value="17" aria-label="Hour on April 27, 2026"><button id="next" aria-label="Next hour">›</button></div>
+ </div>
+ <div class="layout">
+ <aside class="panel">
+  <section class="focus">
+   <form><input type="text" id="zip" autocomplete="postal-code" placeholder="Enter a Dallas area ZIP" aria-label="Dallas area ZIP code" inputmode="numeric" maxlength="5"><button class="button">Find ZIP</button></form>
+   <div id="notice" role="alert" hidden></div>
+   <div aria-live="polite"><h1 id="place">Dallas · 75201</h1><span id="where" class="muted">Approximate ZIP center</span>
+   <div id="local" class="eyebrow">Estimated PM₂.₅</div><div class="number"><strong id="value">—</strong><span>µg/m³</span></div>
+   <div id="coverage">Checking sensor coverage…</div><button type="button" id="nearby" hidden><strong id="nearest"></strong><span id="nearestInfo"></span></button><div id="compare"></div></div>
+  </section>
+  <section class="near"><div class="row"><h2>Nearest readings</h2><button id="all">View all</button></div>
+   <small>PurpleAir · approximate locations · µg/m³</small>
+   <div id="list"></div><div id="refs"></div><div id="message"></div>
+   <p class="tip">This map covers fine particles only. It leaves out ozone. Check <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a> for official conditions and alerts.</p>
+  </section>
+ </aside>
+ <section class="map" aria-label="Dallas area map">
+  <div class="controls"><span id="mapTitle">Dallas · PM₂.₅</span><select hidden id="model" aria-label="Estimation method"><option value="grid">Distance weighting</option><option value="candidate">Experimental smoothing</option></select>
+   <label><input type="checkbox" id="dots" checked>Sensor readings</label></div>
+  <div class="viewport">
+   <canvas id="canvas" tabindex="0" aria-label="Map of estimated Dallas PM2.5. Drag to pan, click to select, or use arrow keys to move the selection. ZIP search and a full sensor list are also available."></canvas>
+   <div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" title="Fit area" aria-label="Fit entire survey area">⛶</button></div>
+   <div id="load">Checking recent readings. A cold start may take about a minute.</div>
+   <div class="attrib">Roads © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+  </div>
+  <div class="legend"><span class="scale">PM₂.₅ · µg/m³</span><div><div class="ramp"></div><div class="ticks"><span>0</span><span>10</span><span>20</span><span>30</span><span>40+</span></div></div><span class="key"><i class="circle"></i>Sensor</span><span class="key"><i class="hatched"></i>No estimate</span></div>
+ </section></div>
+</main>
+<footer><span>Independent student project. No affiliation with EPA, TCEQ or the City of Dallas.</span><span>Tap the map to explore · Drag to pan</span></footer>
+<dialog id="info"><div class="row"><h2>Reading this map</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+<p>PM₂.₅ is fine particle pollution. The number estimates concentration in micrograms per cubic meter. It describes a neighborhood. It cannot establish conditions on a particular street or replace the official AQI.</p>
+<p id="basis"></p>
+<p><b>Distance weighting</b> gives closer sensors more influence within about 17 km. Hatching means there is no local estimate. We require a sensor within 10 km and at least five reporting locations across the map. You can still select individual readings. Distance describes coverage. It cannot guarantee accuracy.</p>
+<p id="experimental" hidden><b>Experimental smoothing</b> gives less weight to isolated readings. It reduced average error against other sensors, but missed a spike at a Dallas government monitor. Compare the actual readings before interpreting a smooth patch.</p>
+<p>Community sensor locations are approximate. Positions are rounded to about 1 km before interpolation. The markers and ZIP centers can be offset from the actual location. Traffic and wind adjustments are excluded.</p>
+<p>For health decisions, follow <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a> and local advisories. This map cannot rule out hazardous conditions.</p></dialog>
+<dialog id="network"><div class="row"><h2>Reporting sites</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p id="note"></p><div id="stations"></div></dialog>
+<script>
+'use strict';
+const base=/*MAP_DATA*/null, archive=/*ARCHIVE*/null;
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
+const canvas=$('canvas'), c=canvas.getContext('2d'), roads=base.roads.map(p=>new Path2D(p));
+const W=10000,H=10700, pos=(lat,lon)=>[(lon+97.05)/.59*W,(33.08-lat)/.53*H], coords=([x,y])=>[33.08-y/H*.53,x/W*.59-97.05];
+const dist=(p,s)=>Math.hypot((p[0]-s.lat)*111,(p[1]-s.lon)*93.32);
+const placeLabels=[['Dallas',32.78,-96.80],['Plano',33.02,-96.70],['Irving',32.82,-96.95],['Garland',32.91,-96.64],['Mesquite',32.765,-96.6],['DeSoto',32.60,-96.86],['Richardson',32.95,-96.73],['Carrollton',32.95,-96.89],['Cedar Hill',32.585,-96.95],['Grand Prairie',32.75,-96.99],['Lancaster',32.60,-96.76],['Rowlett',32.90,-96.56],['Duncanville',32.66,-96.91],['Addison',32.96,-96.84],['Hutchins',32.64,-96.70],['Coppell',32.96,-96.98],['Sachse',32.98,-96.60],['Balch Springs',32.72,-96.61]];
+const fmt=(time,day=false)=>new Date(time).toLocaleString('en-US',{timeZone:'America/Chicago',...(day?{month:'short',day:'numeric',year:'numeric'}:{}),hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+let snap, selected=pos(32.79,-96.8), name='Dallas · 75201', chosen=null, zoom=1, center=[W/2,H/2], scale=1, width,height, drag, hits=[], layer, timer;
+function screen([x,y]){return [width/2+(x-center[0])*scale,height/2+(y-center[1])*scale]}
+function world(x,y){return [center[0]+(x-width/2)/scale,center[1]+(y-height/2)/scale]}
+function shade(v){
+ const pal=[[187,228,221],[99,192,187],[103,151,194],[105,88,136],[116,57,82]];
+ const a=Math.min(4,v/10),i=Math.min(3,Math.floor(a));return pal[i].map((b,j)=>Math.round(b+(a-i)*(pal[i+1][j]-b)));
+}
+function raster(){
+ layer=document.createElement('canvas');const w=layer.width=snap.width,h=layer.height=snap.height,g=layer.getContext('2d'),im=g.createImageData(w,h);
+ snap[$('model').value].forEach((v,i)=>{if(v>=0)im.data.set([...shade(v/10),235],4*i)});
+ g.putImageData(im,0,0);
+}
+function label(s,x,y,size,weight=600){
+ c.font=weight+' '+size+'px -apple-system,Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=3.5;c.strokeStyle='rgba(253,254,248,.9)';c.strokeText(s,x,y);c.fillStyle='#24424b';c.fillText(s,x,y);
+}
+function draw(){
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ width=canvas.clientWidth;height=canvas.clientHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);c.scale(dpr,dpr);
+ scale=Math.min(width/W,height/H)*zoom;
+ const [x,y]=screen([0,0]),w=W*scale,h=H*scale;
+ c.fillStyle='#e7ece6';c.fillRect(0,0,width,height);
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ c.fillStyle='#f1f0e9';c.fillRect(x,y,w,h);c.strokeStyle='#d2d8d1';c.lineWidth=1;
+ c.beginPath();for(let t=-height;t<width+height;t+=10){c.moveTo(t,0);c.lineTo(t-height,height)}c.stroke();
+ if(layer)c.drawImage(layer,x,y,w,h);
+ c.restore();
+ c.save();c.translate(x,y);c.scale(scale,scale);c.lineCap='round';c.lineJoin='round';
+ function road(i,col,thick){c.strokeStyle=col;c.lineWidth=thick/scale;c.stroke(roads[i])}
+ road(0,'#fcfffc99',Math.min(1.4,.58*zoom));road(1,'#ffffffc9',1.05);road(2,'#3a565d75',2.6);road(2,'#fffdf3',1.3);
+ c.restore();
+ c.strokeStyle='#617772a0';c.setLineDash([4,4]);c.strokeRect(x,y,w,h);c.setLineDash([]);
+ const small=width<510;
+ placeLabels.forEach(([s,lat,lon],i)=>{if(i>=(zoom>1.55?18:small?7:11))return;
+   const [a,b]=screen(pos(lat,lon));label(s,a,b+(i?0:14),i===0?17:small?10:12,i===0?750:550)});
+ hits=[];
+ if(snap&&$('dots').checked){
+   const occupied=[];
+   [...snap.sensors,...snap.monitors].forEach(s=>{
+     const [a,b]=screen(pos(s.lat,s.lon)),gov=!!s.name,word=s.value==null?'–':s.value.toFixed(1);
+     c.fillStyle=gov?'#843e33':'#113744';c.strokeStyle='#fff';c.lineWidth=1.6;
+     c.beginPath();if(gov){c.moveTo(a,b-7);c.lineTo(a+7,b);c.lineTo(a,b+7);c.lineTo(a-7,b);c.closePath()}else c.arc(a,b,5.3,0,Math.PI*2);c.fill();c.stroke();
+     hits.push({a,b,s});
+     const left=a>width-55 || a>width-95&&b<140;
+     const q=a+(gov?-25:left?-24:24);
+     if(gov||!occupied.some(([u,v])=>Math.abs(q-u)<36&&Math.abs(b-v)<16)){
+       occupied.push([q,b]);label(word,q,b,small?10:11,700);
+     }
+   });
+ }
+ const [a,b]=screen(selected);
+ c.strokeStyle='#fff';c.lineWidth=5;c.beginPath();c.arc(a,b,9,0,Math.PI*2);c.stroke();c.strokeStyle='#152f3b';c.lineWidth=2.5;c.stroke();
+ if(!chosen){c.fillStyle='#152f3b';c.beginPath();c.arc(a,b,3,0,Math.PI*2);c.fill()}
+ const km=zoom>2?2:5, len=km/55.05*w;
+ if(small&&zoom<1.1)return;
+ c.strokeStyle='#24434b';c.lineWidth=1.6;c.beginPath();c.moveTo(14,height-19);c.lineTo(14,height-14);c.lineTo(14+len,height-14);c.lineTo(14+len,height-19);c.stroke();label(km+' km',14+len/2,height-27,10)
+}
+function roundedPlace(p){
+ const [code,[city]]=Object.entries(base.zips).sort((a,b)=>dist(p,{lat:a[1][1],lon:a[1][2]})-dist(p,{lat:b[1][1],lon:b[1][2]}))[0];
+ return 'Near '+city+' · '+code
+}
+function selectSite(s){
+ chosen=s;selected=pos(s.lat,s.lon);name=s.name||'PurpleAir sensor';const [x,y]=screen(selected);if(x<8||x>width-8||y<8||y>height-8)center=selected.slice();$('network').close();update();
+}
+function row(s,p,all){
+ const btn=document.createElement('button');btn.className='sensor'+(chosen===s?' active':'');
+ const who=document.createElement('span'),distance=document.createElement('em'),val=document.createElement('b');
+ who.textContent=s.name||roundedPlace([s.lat,s.lon]).replace('Near ','');
+ if(s.name)btn.classList.add('ref');
+ if(all){let br=document.createElement('small');br.style.display='block';br.textContent=(s.name?'AirNow · ':'PurpleAir · ')+(s.time?fmt(s.time,true):'No recent report');who.appendChild(br)}
+ distance.textContent=dist(p,s).toFixed(1)+' km';val.textContent=s.value==null?'—':s.value.toFixed(1);
+ btn.append(who,distance,val);btn.onclick=()=>{selectSite(s);if(window.innerWidth<=760)document.querySelector('.focus').scrollIntoView()};return btn
+}
+function update(){
+ draw();
+ text('place',name);
+ if(!snap)return;
+ const p=coords(selected),sites=[...snap.sensors].sort((a,b)=>dist(p,a)-dist(p,b));
+ const nearest=dist(p,sites[0]),n=sites.filter(s=>dist(p,s)<=snap.limitKm).length;
+ const i=Math.round(selected[1]/H*(snap.height-1))*snap.width+Math.round(selected[0]/W*(snap.width-1));
+ const value=snap[$('model').value][i]/10;
+ const ok=value>=0&&n>0;
+ text('where',chosen?(chosen.time?fmt(chosen.time,true):'No reading for this hour'):(name.startsWith('Near')?'Selected point · nearest ZIP center':'Approximate ZIP center'));
+ text('local',chosen?(chosen.name?'Government monitor · hourly PM₂.₅':'Corrected sensor PM₂.₅'):'Estimated PM₂.₅');
+ text('value',chosen?(chosen.value==null?'—':chosen.value.toFixed(1)):ok?value.toFixed(1):'—');
+ $('coverage').className=(n<2?'thin':'');
+ let coverage;
+ if(chosen)coverage=chosen.name?'Independent AirNow monitor. Excluded from the estimate.':snap.readingsOnly?'Individual corrected reading. Location is approximate.':'Corrected reading at an approximate location. Used in the estimate.';
+ else if(snap.readingsOnly)coverage='Too few sites are reporting for a map estimate. Individual readings are available.';
+ else if(!ok)coverage='No local estimate here. Coverage is too thin. The nearest sensor measures conditions at its own location.';
+ else coverage=(n<2?'Limited coverage. One sensor within 10 km.':n+' sensors within 10 km.')+' Nearest about '+nearest.toFixed(1)+' km away.';
+ text('coverage',coverage);
+ $('nearby').hidden=!!chosen||ok;
+ if(!chosen&&!ok){
+   const s=sites[0];
+   text('nearest','Nearest sensor · '+s.value.toFixed(1)+' µg/m³');
+   text('nearestInfo',nearest.toFixed(1)+' km away · '+fmt(s.time)+' · View reading →');
+   $('nearby').onclick=()=>{selectSite(s);center=selected.slice();draw()};
+ }
+ let comparison='';
+ if(ok&&chosen){
+   comparison='Map estimate here · '+value.toFixed(1)+' µg/m³';
+   if(archive&&chosen.name&&chosen.value!=null)comparison+=' ('+(value>chosen.value?'+':'')+(value-chosen.value).toFixed(1)+' vs. monitor)';
+ }else if(ok&&archive){
+   const other=snap[$('model').value==='grid'?'candidate':'grid'][i]/10;
+   comparison=($('model').value==='grid'?'Experimental smoothing':'Distance weighting')+' · '+other.toFixed(1)+' µg/m³';
+ }
+ text('compare',comparison);
+ $('list').replaceChildren(...sites.slice(0,3).map(s=>row(s,p,false)));
+ $('refs').replaceChildren(...snap.monitors.map(s=>row(s,p,false)));
+ $('stations').replaceChildren(...[...snap.monitors,...sites].map(s=>row(s,p,true)));
+ const report=snap.monitors.find(s=>s.value!=null);
+ text('message',report?'◆ AirNow monitor · separate from the estimate.':snap.monitors.length?'◆ No matching monitor reading available.':'');
+ if($('model').value==='candidate')$('message').textContent+=' Smoothing can miss local peaks.';
+}
+function show(data){
+ const old=chosen;snap=data;chosen=old?[...data.sensors,...data.monitors].find(s=>s.name===old.name&&s.lat===old.lat&&s.lon===old.lon):null;
+ if(old&&!chosen)name=roundedPlace(coords(selected));
+ text('mode',archive?'Replay · not live':'Recent readings');$('mode').className=archive?'':'fresh';text('date',archive?fmt(data.time,true):'Latest sensor · '+fmt(Math.max(...data.sensors.map(s=>Date.parse(s.time))),true));
+ text('count',data.sensors.length+(data.sensors.length===1?' sensor':' sensors'));$('load').hidden=true;$('all').disabled=false;
+ text('note',archive?'Hourly PurpleAir readings in µg/m³. Locations are approximate. The diamond is a government monitor. A dash means the archive has no matching reading.':'Values in µg/m³. Government readings are separate from the estimates. Times mark the start of the hour for monitors.');
+ raster();update();
+}
+function replay(){const k=Number($('hour').value);$('prev').disabled=k===0;$('next').disabled=k===archive.length-1;show(archive[k])}
+function choose(point){
+ if(point[0]<0||point[0]>W||point[1]<0||point[1]>H){text('notice','Outside the survey area. Choose a point inside the dashed boundary.');$('notice').hidden=false;return}
+ $('notice').hidden=true;chosen=null;selected=point;name=roundedPlace(coords(point));update();
+}
+$('zip').form.onsubmit=e=>{
+ e.preventDefault();const z=$('zip').value.trim(),item=base.zips[z];
+ if(!/^\d{5}$/.test(z)||!item){text('notice','ZIP outside the mapped area or unavailable. Try 75201.');$('notice').hidden=false;return}
+ $('notice').hidden=true;chosen=null;name=item[0]+' · '+z;selected=pos(item[1],item[2]);center=selected.slice();zoom=1.8;update();
+};
+$('about').onclick=()=>$('info').showModal();$('all').onclick=()=>$('network').showModal();
+$('model').onchange=()=>{if(snap){raster();update()}};$('dots').onchange=draw;
+$('plus').onclick=()=>{zoom=Math.min(7,zoom*1.4);draw()};$('minus').onclick=()=>{zoom=Math.max(1,zoom/1.4);draw()};
+$('reset').onclick=()=>{center=[W/2,H/2];zoom=1;draw()};
+canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,origin:center.slice()};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4){drag.moved=true;center=[Math.max(0,Math.min(W,drag.origin[0]-dx/scale)),Math.max(0,Math.min(H,drag.origin[1]-dy/scale))];draw()}};
+canvas.onpointercancel=()=>drag=null;
+canvas.onpointerup=e=>{if(!drag)return;const tap=!drag.moved;drag=null;if(!tap)return;
+ const r=canvas.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top;
+ const hit=hits.filter(h=>Math.hypot(h.a-a,h.b-b)<12).sort((m,n)=>Math.hypot(m.a-a,m.b-b)-Math.hypot(n.a-a,n.b-b))[0];
+ if(hit)selectSite(hit.s);else choose(world(a,b))};
+canvas.onkeydown=e=>{const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(delta){e.preventDefault();choose(selected.map((q,i)=>q+delta[i]*160/zoom))}};
+new ResizeObserver(draw).observe(canvas);
+function unavailable(){
+ snap=null;layer=null;if(chosen)name=roundedPlace(coords(selected));chosen=null;$('nearby').hidden=true;$('nearby').onclick=null;text('place',name);text('where','Selected point');text('local','Estimated PM₂.₅');
+ $('mode').className='';text('mode','Unavailable');text('date','');text('count','');text('value','—');text('compare','');text('message','');
+ text('coverage','No current estimate. Check AirNow.');text('load','Waiting for fresh readings. Retrying automatically.');$('load').hidden=false;
+ $('list').replaceChildren();$('refs').replaceChildren();$('stations').replaceChildren();$('network').close();$('all').disabled=true;draw();
+}
+async function live(){
+ try{
+  const res=await fetch('/api/pilot',{cache:'no-store',signal:AbortSignal.timeout(55000)});
+  if(!res.ok)throw Error();
+  const d=await res.json(), oldest=Math.min(...d.sensors.map(s=>Date.parse(s.time)));
+  const expiry=Math.min(oldest+3600000,...d.monitors.filter(m=>m.time).map(m=>Date.parse(m.time)+190*60000));
+  if(!d.sensors.length||!Number.isFinite(expiry)||expiry<=Date.now())throw Error();
+  show(d);clearTimeout(timer);timer=setTimeout(unavailable,expiry-Date.now());
+ }catch{unavailable()}
+ finally{setTimeout(live,snap?60000:65000)}
+}
+if(archive){
+ $('model').hidden=false;$('mapTitle').hidden=true;$('experimental').hidden=false;
+ text('basis','This replay uses hourly PurpleAir averages from April 27, 2026, in Dallas time. Each timestamp marks the start of an hour. The archive uses paired sensor channels and a humidity correction. The diamond shows the independent Dallas Bexar Street monitor from AirNow. A dash means no reading was available for that hour.');
+ document.querySelector('.scrub').hidden=false;const slider=document.querySelector('input[type=range]');slider.id='hour';slider.oninput=replay;
+ $('prev').onclick=()=>{slider.stepDown();replay()};$('next').onclick=()=>{slider.stepUp();replay()};replay();
+}else{
+ const zip=location.hash.slice(1);
+ if(/^\d{5}$/.test(zip)&&base.zips[zip]){
+   $('zip').value=zip;
+   $('zip').form.requestSubmit();
+ }
+ text('basis','The service checks the two measurement channels on each outdoor PurpleAir sensor, applies a humidity correction and checks the reporting time. Only readings from the last hour are included. Diamonds mark government monitors when the feed is available.');$('all').disabled=true;live()
+}
+</script></body></html>

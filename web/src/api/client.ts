@@ -1,6 +1,7 @@
 const FALLBACK_BASE_URL = 'http://localhost:8000';
 const configured = import.meta.env.VITE_API_BASE_URL;
 const BASE_URL = configured ?? FALLBACK_BASE_URL;
+export const sensorMapUrl = BASE_URL.replace(/\/$/, '') + '/map';
 
 console.info(`[api] base URL: ${BASE_URL}${configured ? '' : ' (fallback)'}`);
 
