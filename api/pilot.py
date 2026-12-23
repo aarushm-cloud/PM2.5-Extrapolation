@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from data.ingestion.pilot import observations, references
 from engine.pilot import public_snapshot
 
-ROOT = Path(__file__).resolve().parents[1] / 'pilot'
+ROOT = Path(__file__).resolve().parents[1] / 'web'
 app = FastAPI(title='AERIA Dallas pilot')
 _lock = Lock()
 _cache = {}
@@ -19,8 +19,12 @@ _cache = {}
 
 @lru_cache(maxsize=1)
 def page():
-    return (ROOT/'index.html').read_text().replace('/*MAP_DATA*/null',
-        (ROOT/'map.json').read_text().replace('<', r'\u003c'))
+    # The standalone app and offline replay embed the same map as the Vite build.
+    data = (ROOT / 'src/map-data.json').read_text().replace('<', r'\u003c')
+    return (ROOT / 'map.html').read_text().replace(
+        '<script type="module" src="/src/map.js"></script>',
+        f'<script>startMap({data});</script>',
+    )
 
 
 @app.get('/', response_class=HTMLResponse)

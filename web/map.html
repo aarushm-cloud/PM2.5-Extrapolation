@@ -39,7 +39,7 @@ main{padding-block:24px 14px}.bar{padding:0 0 19px;flex-wrap:wrap}.status{displa
    <div id="coverage">Checking sensor coverage…</div><button type="button" id="nearby" hidden><strong id="nearest"></strong><span id="nearestInfo"></span></button><div id="compare"></div></div>
   </section>
   <section class="near"><div class="row"><h2>Nearest readings</h2><button id="all">View all</button></div>
-   <small>PurpleAir · approximate locations · µg/m³</small>
+   <small id="sources">PurpleAir · approximate locations · µg/m³</small>
    <div id="list"></div><div id="refs"></div><div id="message"></div>
    <p class="tip">This map covers fine particles only. It leaves out ozone. Check <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a> for official conditions and alerts.</p>
   </section>
@@ -50,24 +50,25 @@ main{padding-block:24px 14px}.bar{padding:0 0 19px;flex-wrap:wrap}.status{displa
   <div class="viewport">
    <canvas id="canvas" tabindex="0" aria-label="Map of estimated Dallas PM2.5. Drag to pan, click to select, or use arrow keys to move the selection. ZIP search and a full sensor list are also available."></canvas>
    <div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" title="Fit area" aria-label="Fit entire survey area">⛶</button></div>
-   <div id="load">Checking recent readings. A cold start may take about a minute.</div>
+   <div id="load" role="status">Checking the sensor feed. A cold start may take about a minute.</div>
    <div class="attrib">Roads © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
   </div>
   <div class="legend"><span class="scale">PM₂.₅ · µg/m³</span><div><div class="ramp"></div><div class="ticks"><span>0</span><span>10</span><span>20</span><span>30</span><span>40+</span></div></div><span class="key"><i class="circle"></i>Sensor</span><span class="key"><i class="hatched"></i>No estimate</span></div>
  </section></div>
 </main>
-<footer><span>Independent student project. No affiliation with EPA, TCEQ or the City of Dallas.</span><span>Tap the map to explore · Drag to pan</span></footer>
+<footer><a id="back" hidden href="/">← 3D dashboard</a><span>Independent student project. No affiliation with EPA, TCEQ or the City of Dallas.</span><span>Tap the map to explore · Drag to pan</span></footer>
 <dialog id="info"><div class="row"><h2>Reading this map</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <p>PM₂.₅ is fine particle pollution. The number estimates concentration in micrograms per cubic meter. It describes a neighborhood. It cannot establish conditions on a particular street or replace the official AQI.</p>
 <p id="basis"></p>
 <p><b>Distance weighting</b> gives closer sensors more influence within about 17 km. Hatching means there is no local estimate. We require a sensor within 10 km and at least five reporting locations across the map. You can still select individual readings. Distance describes coverage. It cannot guarantee accuracy.</p>
 <p id="experimental" hidden><b>Experimental smoothing</b> gives less weight to isolated readings. It reduced average error against other sensors, but missed a spike at a Dallas government monitor. Compare the actual readings before interpreting a smooth patch.</p>
-<p>Community sensor locations are approximate. Positions are rounded to about 1 km before interpolation. The markers and ZIP centers can be offset from the actual location. Traffic and wind adjustments are excluded.</p>
+<p id="positions">Community sensor locations are approximate. Positions are rounded to about 1 km before interpolation. The markers and ZIP centers can be offset from the actual location. Traffic and wind adjustments are excluded.</p>
 <p>For health decisions, follow <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow</a> and local advisories. This map cannot rule out hazardous conditions.</p></dialog>
 <dialog id="network"><div class="row"><h2>Reporting sites</h2><button aria-label="Close" onclick="this.closest('dialog').close()">×</button></div><p id="note"></p><div id="stations"></div></dialog>
 <script>
 'use strict';
-const base=/*MAP_DATA*/null, archive=/*ARCHIVE*/null;
+function startMap(base, dashboard) {
+const archive=/*ARCHIVE*/null;
 const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
 const canvas=$('canvas'), c=canvas.getContext('2d'), roads=base.roads.map(p=>new Path2D(p));
 const W=10000,H=10700, pos=(lat,lon)=>[(lon+97.05)/.59*W,(33.08-lat)/.53*H], coords=([x,y])=>[33.08-y/H*.53,x/W*.59-97.05];
@@ -135,14 +136,16 @@ function roundedPlace(p){
  return 'Near '+city+' · '+code
 }
 function selectSite(s){
- chosen=s;selected=pos(s.lat,s.lon);name=s.name||'PurpleAir sensor';const [x,y]=screen(selected);if(x<8||x>width-8||y<8||y>height-8)center=selected.slice();$('network').close();update();
+ chosen=s;selected=pos(s.lat,s.lon);name=s.name||(s.source||'PurpleAir')+' sensor';const [x,y]=screen(selected);if(x<8||x>width-8||y<8||y>height-8)center=selected.slice();$('network').close();update();
 }
 function row(s,p,all){
  const btn=document.createElement('button');btn.className='sensor'+(chosen===s?' active':'');
  const who=document.createElement('span'),distance=document.createElement('em'),val=document.createElement('b');
  who.textContent=s.name||roundedPlace([s.lat,s.lon]).replace('Near ','');
  if(s.name)btn.classList.add('ref');
- if(all){let br=document.createElement('small');br.style.display='block';br.textContent=(s.name?'AirNow · ':'PurpleAir · ')+(s.time?fmt(s.time,true):'No recent report');who.appendChild(br)}
+ if(dashboard){
+   const br=document.createElement('small');br.style.display='block';br.textContent=s.source;who.appendChild(br)
+ }else if(all){let br=document.createElement('small');br.style.display='block';br.textContent=(s.name?'AirNow · ':'PurpleAir · ')+(s.time?fmt(s.time,true):'No recent report');who.appendChild(br)}
  distance.textContent=dist(p,s).toFixed(1)+' km';val.textContent=s.value==null?'—':s.value.toFixed(1);
  btn.append(who,distance,val);btn.onclick=()=>{selectSite(s);if(window.innerWidth<=760)document.querySelector('.focus').scrollIntoView()};return btn
 }
@@ -155,12 +158,14 @@ function update(){
  const i=Math.round(selected[1]/H*(snap.height-1))*snap.width+Math.round(selected[0]/W*(snap.width-1));
  const value=snap[$('model').value][i]/10;
  const ok=value>=0&&n>0;
- text('where',chosen?(chosen.time?fmt(chosen.time,true):'No reading for this hour'):(name.startsWith('Near')?'Selected point · nearest ZIP center':'Approximate ZIP center'));
- text('local',chosen?(chosen.name?'Government monitor · hourly PM₂.₅':'Corrected sensor PM₂.₅'):'Estimated PM₂.₅');
+ text('where',chosen?(dashboard?'Approximate location · sample time unavailable':chosen.time?fmt(chosen.time,true):'No reading for this hour'):(name.startsWith('Near')?'Selected point · nearest ZIP center':'Approximate ZIP center'));
+ text('local',chosen?(chosen.name?'Government monitor · hourly PM₂.₅':chosen.source==='OpenAQ'?'OpenAQ reading · PM₂.₅':'Corrected sensor PM₂.₅'):'Estimated PM₂.₅');
  text('value',chosen?(chosen.value==null?'—':chosen.value.toFixed(1)):ok?value.toFixed(1):'—');
  $('coverage').className=(n<2?'thin':'');
  let coverage;
- if(chosen)coverage=chosen.name?'Independent AirNow monitor. Excluded from the estimate.':snap.readingsOnly?'Individual corrected reading. Location is approximate.':'Corrected reading at an approximate location. Used in the estimate.';
+ if(chosen&&dashboard)coverage=chosen.source==='OpenAQ'?'Measured PM₂.₅ reported through OpenAQ.':'Outdoor PurpleAir reading with a humidity correction.';
+ else if(chosen)coverage=chosen.name?'Independent AirNow monitor. Excluded from the estimate.':snap.readingsOnly?'Individual corrected reading. Location is approximate.':'Corrected reading at an approximate location. Used in the estimate.';
+ else if(dashboard&&snap.readingsOnly&&!snap.sparse)coverage='The modeled layer is unavailable. You can still check individual readings.';
  else if(snap.readingsOnly)coverage='Too few sites are reporting for a map estimate. Individual readings are available.';
  else if(!ok)coverage='No local estimate here. Coverage is too thin. The nearest sensor measures conditions at its own location.';
  else coverage=(n<2?'Limited coverage. One sensor within 10 km.':n+' sensors within 10 km.')+' Nearest about '+nearest.toFixed(1)+' km away.';
@@ -169,7 +174,7 @@ function update(){
  if(!chosen&&!ok){
    const s=sites[0];
    text('nearest','Nearest sensor · '+s.value.toFixed(1)+' µg/m³');
-   text('nearestInfo',nearest.toFixed(1)+' km away · '+fmt(s.time)+' · View reading →');
+   text('nearestInfo',nearest.toFixed(1)+' km away · '+(s.source||fmt(s.time))+' · View reading →');
    $('nearby').onclick=()=>{selectSite(s);center=selected.slice();draw()};
  }
  let comparison='';
@@ -189,11 +194,18 @@ function update(){
  if($('model').value==='candidate')$('message').textContent+=' Smoothing can miss local peaks.';
 }
 function show(data){
- const old=chosen;snap=data;chosen=old?[...data.sensors,...data.monitors].find(s=>s.name===old.name&&s.lat===old.lat&&s.lon===old.lon):null;
+ const old=chosen;snap=data;chosen=old?[...data.sensors,...data.monitors].find(s=>s.name===old.name&&s.source===old.source&&s.lat===old.lat&&s.lon===old.lon):null;
  if(old&&!chosen)name=roundedPlace(coords(selected));
- text('mode',archive?'Replay · not live':'Recent readings');$('mode').className=archive?'':'fresh';text('date',archive?fmt(data.time,true):'Latest sensor · '+fmt(Math.max(...data.sensors.map(s=>Date.parse(s.time))),true));
+ if(dashboard){
+   text('mode',data.readingsOnly?'Readings only':'Dallas PM₂.₅');
+   text('date',(data.readingsOnly?'Feed checked · ':'Model updated · ')+fmt(data.time,true));
+ }else{
+   text('mode',archive?'Replay · not live':'Recent readings');
+   text('date',archive?fmt(data.time,true):'Latest sensor · '+fmt(Math.max(...data.sensors.map(s=>Date.parse(s.time))),true));
+ }
+ $('mode').className=archive||data.readingsOnly?'':'fresh';
  text('count',data.sensors.length+(data.sensors.length===1?' sensor':' sensors'));$('load').hidden=true;$('all').disabled=false;
- text('note',archive?'Hourly PurpleAir readings in µg/m³. Locations are approximate. The diamond is a government monitor. A dash means the archive has no matching reading.':'Values in µg/m³. Government readings are separate from the estimates. Times mark the start of the hour for monitors.');
+ text('note',dashboard?'Reported PM₂.₅ in µg/m³. Individual measurement times are unavailable.':archive?'Hourly PurpleAir readings in µg/m³. Locations are approximate. The diamond is a government monitor. A dash means the archive has no matching reading.':'Values in µg/m³. Government readings are separate from the estimates. Times mark the start of the hour for monitors.');
  raster();update();
 }
 function replay(){const k=Number($('hour').value);$('prev').disabled=k===0;$('next').disabled=k===archive.length-1;show(archive[k])}
@@ -204,7 +216,7 @@ function choose(point){
 $('zip').form.onsubmit=e=>{
  e.preventDefault();const z=$('zip').value.trim(),item=base.zips[z];
  if(!/^\d{5}$/.test(z)||!item){text('notice','ZIP outside the mapped area or unavailable. Try 75201.');$('notice').hidden=false;return}
- $('notice').hidden=true;chosen=null;name=item[0]+' · '+z;selected=pos(item[1],item[2]);center=selected.slice();zoom=1.8;update();
+ $('notice').hidden=true;chosen=null;if(dashboard)history.replaceState(null,'','#'+z);name=item[0]+' · '+z;selected=pos(item[1],item[2]);center=selected.slice();zoom=1.8;update();
 };
 $('about').onclick=()=>$('info').showModal();$('all').onclick=()=>$('network').showModal();
 $('model').onchange=()=>{if(snap){raster();update()}};$('dots').onchange=draw;
@@ -222,19 +234,29 @@ new ResizeObserver(draw).observe(canvas);
 function unavailable(){
  snap=null;layer=null;if(chosen)name=roundedPlace(coords(selected));chosen=null;$('nearby').hidden=true;$('nearby').onclick=null;text('place',name);text('where','Selected point');text('local','Estimated PM₂.₅');
  $('mode').className='';text('mode','Unavailable');text('date','');text('count','');text('value','—');text('compare','');text('message','');
- text('coverage','No current estimate. Check AirNow.');text('load','Waiting for fresh readings. Retrying automatically.');$('load').hidden=false;
+ text('coverage','No current estimate. Check AirNow.');text('load',failures<6?'Connecting to the sensor network. This can take about a minute.':'Sensor feed unavailable. Retrying automatically. Check AirNow for current conditions.');$('load').hidden=false;
  $('list').replaceChildren();$('refs').replaceChildren();$('stations').replaceChildren();$('network').close();$('all').disabled=true;draw();
 }
-async function live(){
- try{
+async function localSnapshot(){
   const res=await fetch('/api/pilot',{cache:'no-store',signal:AbortSignal.timeout(55000)});
   if(!res.ok)throw Error();
   const d=await res.json(), oldest=Math.min(...d.sensors.map(s=>Date.parse(s.time)));
   const expiry=Math.min(oldest+3600000,...d.monitors.filter(m=>m.time).map(m=>Date.parse(m.time)+190*60000));
-  if(!d.sensors.length||!Number.isFinite(expiry)||expiry<=Date.now())throw Error();
-  show(d);clearTimeout(timer);timer=setTimeout(unavailable,expiry-Date.now());
- }catch{unavailable()}
- finally{setTimeout(live,snap?60000:65000)}
+  return {...d,expires:expiry};
+}
+let failures=0;
+async function live(){
+ try{
+  const d=await (dashboard||localSnapshot)();
+  if(!d.sensors.length||!Number.isFinite(d.expires)||d.expires<=Date.now())throw Error();
+  show(d);failures=0;clearTimeout(timer);timer=setTimeout(unavailable,d.expires-Date.now());
+ }catch{
+  failures++;
+  if(!snap||snap.expires<=Date.now())unavailable();
+  else text('message','Refresh delayed. Showing the last successful update.');
+ }
+ const delay=failures?Math.min(60000,5000*failures):dashboard&&!snap.readingsOnly?240000:60000;
+ setTimeout(live,delay);
 }
 if(archive){
  $('model').hidden=false;$('mapTitle').hidden=true;$('experimental').hidden=false;
@@ -242,11 +264,24 @@ if(archive){
  document.querySelector('.scrub').hidden=false;const slider=document.querySelector('input[type=range]');slider.id='hour';slider.oninput=replay;
  $('prev').onclick=()=>{slider.stepDown();replay()};$('next').onclick=()=>{slider.stepUp();replay()};replay();
 }else{
- const zip=location.hash.slice(1);
- if(/^\d{5}$/.test(zip)&&base.zips[zip]){
-   $('zip').value=zip;
-   $('zip').form.requestSubmit();
+ function readZipLink(){
+   const zip=location.hash.slice(1);
+   if(/^\d{5}$/.test(zip)){
+     $('zip').value=zip;
+     $('zip').form.requestSubmit();
+   }
  }
- text('basis','The service checks the two measurement channels on each outdoor PurpleAir sensor, applies a humidity correction and checks the reporting time. Only readings from the last hour are included. Diamonds mark government monitors when the feed is available.');$('all').disabled=true;live()
+ readZipLink();
+ if(dashboard)window.addEventListener('hashchange',readZipLink);
+ if(dashboard){
+   $('back').hidden=false;
+   text('sources','Approximate locations · µg/m³ · sample times unavailable');
+   text('basis','The shaded layer uses the same model as the 3D dashboard. It combines distance weighting with traffic and wind adjustments when available. Model time and sensor collection times can differ. The feed does not provide individual measurement times.');
+   text('positions','Dots show humidity-corrected outdoor PurpleAir readings and measurements reported through OpenAQ. We round marker positions to roughly 1 km and use those positions to check coverage. ZIP searches use approximate centers.');
+ }else text('basis','The service checks the two measurement channels on each outdoor PurpleAir sensor, applies a humidity correction and checks the reporting time. Only readings from the last hour are included. Diamonds mark government monitors when the feed is available.');
+ $('all').disabled=true;live()
 }
-</script></body></html>
+}
+</script>
+<script type="module" src="/src/map.js"></script>
+</body></html>

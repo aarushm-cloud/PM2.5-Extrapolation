@@ -6,6 +6,9 @@ import react from '@vitejs/plugin-react';
 // allowlist is pinned to 5173.
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: { input: ['index.html', 'map.html'] },
+  },
   server: {
     port: 5173,
     host: '127.0.0.1',

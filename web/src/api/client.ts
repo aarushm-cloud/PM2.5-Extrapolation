@@ -1,7 +1,7 @@
 const FALLBACK_BASE_URL = 'http://localhost:8000';
 const configured = import.meta.env.VITE_API_BASE_URL;
 const BASE_URL = configured ?? FALLBACK_BASE_URL;
-export const sensorMapUrl = BASE_URL.replace(/\/$/, '') + '/map';
+export const sensorMapUrl = '/map.html';
 
 console.info(`[api] base URL: ${BASE_URL}${configured ? '' : ' (fallback)'}`);
 
@@ -26,8 +26,8 @@ export type GridResponse = {
   timestamp?: string;
 };
 
-export async function getGrid(): Promise<GridResponse> {
-  const res = await fetch(`${BASE_URL}/api/grid`);
+export async function getGrid(signal?: AbortSignal): Promise<GridResponse> {
+  const res = await fetch(`${BASE_URL}/api/grid`, { signal, cache: 'no-store' });
   if (!res.ok) throw new Error(`Grid fetch failed: ${res.status}`);
   return res.json();
 }
@@ -113,8 +113,8 @@ export type SensorsResponse = {
   filtered_sensors: FilteredSensor[];
 };
 
-export async function getSensors(): Promise<SensorsResponse> {
-  const res = await fetch(`${BASE_URL}/api/sensors`);
+export async function getSensors(signal?: AbortSignal): Promise<SensorsResponse> {
+  const res = await fetch(`${BASE_URL}/api/sensors`, { signal, cache: 'no-store' });
   if (!res.ok) throw new Error(`Sensors fetch failed: ${res.status}`);
   return res.json();
 }
