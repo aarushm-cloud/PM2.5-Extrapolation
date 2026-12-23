@@ -1,5 +1,5 @@
 import { Fragment, memo, useState } from 'react';
-import { useGrid, useSelectedCell, useSelectedCellMeta, useMetroAggregates } from '../../../state/grid';
+import { useGrid, useSearchedZip, useSelectedCell, useSelectedCellMeta, useMetroAggregates } from '../../../state/grid';
 import { sensorMapUrl } from '../../../api/client';
 import { useSensorsStore } from '../../../state/sensors';
 import { useViewStore } from '../../../state/view';
@@ -76,6 +76,7 @@ export function LeftPanel() {
   const view = useViewStore((s) => s.view);
   const cell = useSelectedCell();
   const meta = useSelectedCellMeta();
+  const searchedZip = useSearchedZip();
   const metro = useMetroAggregates();
   const status = useGrid((s) => s.status);
 
@@ -87,8 +88,9 @@ export function LeftPanel() {
   const category = hasCell ? classifyPm25(cell.pm25Mean) : metro?.category ?? null;
 
   const resolvedZip = meta?.zip ?? null;
-  const sensorLink = hasCell && resolvedZip && /^\d{5}$/.test(resolvedZip)
-    ? sensorMapUrl + '#' + resolvedZip
+  const mapZip = searchedZip ?? (hasCell ? resolvedZip : null);
+  const sensorLink = mapZip && /^\d{5}$/.test(mapZip)
+    ? sensorMapUrl + '#' + mapZip
     : sensorMapUrl;
   const metaStatus = meta?.metaStatus;
 

@@ -209,6 +209,11 @@ export const useGrid = create<GridState>((set, get) => ({
     const pan = opts?.pan ?? false;
     const fromZipSearch = opts?.fromZipSearch ?? false;
 
+    // A cell center can have no reverse ZIP even after a successful ZIP search.
+    const requestedZip = fromZipSearch ? get().searchedZip : null;
+    const fallback: SelectedCellMeta = {
+      zip: requestedZip, neighborhood: null, metaStatus: requestedZip ? 'ready' : 'error',
+    };
     if (!fromZipSearch) {
       set({ searchedZip: null });
     }
@@ -237,7 +242,7 @@ export const useGrid = create<GridState>((set, get) => ({
 
     if (!cell) {
       if (token === _selectionToken) {
-        set({ selectedCellMeta: { zip: null, neighborhood: null, metaStatus: 'error' } });
+        set({ selectedCellMeta: fallback });
       }
       return;
     }
@@ -247,23 +252,25 @@ export const useGrid = create<GridState>((set, get) => ({
       if (token !== _selectionToken) return;
       set({
         selectedCellMeta: {
-          zip: result.zip,
+          zip: result.zip || requestedZip,
           neighborhood: result.neighborhood,
           metaStatus: 'ready',
         },
       });
     } catch (err) {
       if (token !== _selectionToken) return;
-      set({ selectedCellMeta: { zip: null, neighborhood: null, metaStatus: 'error' } });
+      set({ selectedCellMeta: fallback });
       console.warn('[selection] zip lookup failed:', err);
     }
   },
 
   selectCellByZip: async (zip) => {
-    set({ searchedZip: zip });
+    const selection = _selectionToken;
     const result = await getCellByZip(zip);
+    if (selection !== _selectionToken) return;
     const cellCoord = latLonToCell({ lat: result.lat, lon: result.lon });
     if (!cellCoord) throw new ZipNotCoveredError(zip);
+    set({ searchedZip: zip });
     await get().selectCellByCoord(cellCoord.row, cellCoord.col, {
       pan: true,
       fromZipSearch: true,
